@@ -138,11 +138,12 @@ export default function App() {
             videoRef.current.srcObject = stream;
             videoRef.current.play().catch((err) => console.error("Video play error:", err));
           }
+          setError(null);
         })
         .catch((err) => {
           console.error("Camera access failed:", err);
-          setError("Failed to access webcam. Please verify camera permissions in metadata and your browser settings.");
-          setMode("simulator");
+          setError("Webcam access blocked or unavailable. Interactive preview panes restrict device hardware capture. Please click 'Open in a new tab' at the top-right of your screen to grant camera permissions.");
+          setWebcamActive(false);
         });
     } else {
       if (videoRef.current && videoRef.current.srcObject) {
@@ -747,7 +748,10 @@ export default function App() {
             <div className="grid grid-cols-2 gap-1 bg-black/40 p-1 rounded border border-white/10">
               <button
                 id="btn-mode-simulator"
-                onClick={() => setMode("simulator")}
+                onClick={() => {
+                  setMode("simulator");
+                  setError(null);
+                }}
                 className={`py-1.5 px-2 text-[10px] font-mono uppercase rounded transition-all duration-200 ${
                   mode === "simulator"
                     ? "bg-white/10 text-white font-bold"
@@ -761,6 +765,7 @@ export default function App() {
                 onClick={() => {
                   setMode("webcam");
                   setWebcamActive(true);
+                  setError(null);
                 }}
                 className={`py-1.5 px-2 text-[10px] font-mono uppercase rounded transition-all duration-200 ${
                   mode === "webcam"
@@ -1014,9 +1019,22 @@ export default function App() {
                     <div className="text-center p-8 max-w-sm z-10">
                       <Camera className="h-10 w-10 text-slate-600 mx-auto mb-4" />
                       <h3 className="text-base font-light text-white mb-2">Webcam Feed Off</h3>
-                      <p className="text-xs text-slate-400 mb-6">
-                        Unlock real-time physical kinesiology tracking. Allow standard camera ingestion permissions.
-                      </p>
+                      {error ? (
+                        <div className="bg-red-950/30 border border-red-500/20 text-red-300 p-4 rounded text-xs mb-6 text-left leading-relaxed flex flex-col gap-2">
+                          <div className="flex items-center gap-2 text-red-400 font-bold font-mono text-[9px] uppercase tracking-wider">
+                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                            Hardware Capture Blocked
+                          </div>
+                          <p>{error}</p>
+                          <div className="border-t border-white/5 pt-2 mt-1 text-[9px] text-slate-500 font-mono">
+                            REASON: Browsers block device permissions inside nested sandbox iframe previews.
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-400 mb-6">
+                          Unlock real-time physical kinesiology tracking. Allow standard camera ingestion permissions.
+                        </p>
+                      )}
                       <button
                         onClick={() => setWebcamActive(true)}
                         className="border border-white/20 hover:border-white/50 text-white bg-white/5 px-6 py-2 rounded text-xs font-mono font-bold uppercase tracking-widest transition-all"
