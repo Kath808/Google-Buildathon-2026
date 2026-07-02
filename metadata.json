@@ -1,0 +1,6 @@
+{
+  "name": "OmniKinetic",
+  "description": "Elite real-time industrial safety agent and kinesiologist guiding warehouse workers in real-time.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
